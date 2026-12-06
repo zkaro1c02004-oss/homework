@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101719">
+  <meta name="description" content="水痕留声。估算家庭用水中多流掉的水，再体验落滴、水纹和指尖液流。">
+  <title>水痕留声 · 家庭节水交互</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="annual.js"></script>
+  <script defer src="vendor/p5.min.js"></script>
+  <script defer src="sketch.js"></script>
+  <script defer src="fluid.js"></script>
+</head>
+<body>
+  <div class="site" id="top">
+    <header class="site-header">
+      <a class="wordmark" href="#top"><span class="mark" aria-hidden="true"></span><span lang="en">ECHOES OF WATER</span></a>
+      <nav class="site-nav" aria-label="页面章节">
+        <a href="#annual">年度估算</a><a href="#water-ripples">水滴水纹</a><a href="#liquid-flow">液流牵引</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="annual" id="annual" aria-labelledby="annual-title">
+        <div class="annual-intro">
+          <p class="project-name">水痕留声 · 家庭节水交互</p>
+          <h1 id="annual-title">一年流走<br>多少水？</h1>
+          <p class="annual-intro-text">刷牙或搓洗时，水龙头多开几十秒。一年下来，这段流水会有多少？</p>
+          <div class="source-fact">
+            <p>美国住户漏水的年度估计</p>
+            <strong>约 3.4 万亿升</strong>
+            <p>折合约 9,000 亿美制加仑，仅统计家庭漏水。</p>
+            <a href="https://www.epa.gov/watersense/statistics-and-facts" target="_blank" rel="noopener">美国环保署 WaterSense 数据</a>
+          </div>
+        </div>
+
+        <div class="estimate" aria-labelledby="estimate-title">
+          <h2 id="estimate-title">算一算家里多流掉的水</h2>
+          <div class="scenario-options" role="group" aria-label="生活场景">
+            <button type="button" data-scenario="brush" aria-pressed="true">刷牙</button>
+            <button type="button" data-scenario="hands" aria-pressed="false">洗手</button>
+            <button type="button" data-scenario="kitchen" aria-pressed="false">洗菜</button>
+            <button type="button" data-scenario="shower" aria-pressed="false">淋浴</button>
+          </div>
+
+          <div class="estimate-controls">
+            <div class="seconds-control">
+              <div class="estimate-label"><label for="extra-seconds">每次多流水</label><output id="seconds-value" for="extra-seconds">30 秒</output></div>
+              <input type="range" id="extra-seconds" min="0" max="120" step="1" value="30" aria-describedby="estimate-assumption">
+            </div>
+            <div class="frequency-control">
+              <label for="daily-times">每天发生</label>
+              <div><input id="daily-times" type="number" min="0" max="30" step="1" inputmode="numeric" value="2"><span>次</span></div>
+            </div>
+          </div>
+          <p id="estimate-assumption" class="estimate-note">演示按 6 升/分钟、每年 365 天估算，可调整时长和次数。</p>
+
+          <div class="estimate-result">
+            <div class="result-line">
+              <p id="annual-result-label">一年估算多用水</p>
+              <output id="annual-volume" for="extra-seconds daily-times">2,190 <span>升</span></output>
+            </div>
+            <div id="year-chart" class="year-chart" role="img" aria-label="一年用水逐月累积，到十二月底累计 2,190 升">
+              <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+            </div>
+            <div class="chart-labels" aria-hidden="true"><span>1 月</span><span>12 月</span></div>
+          </div>
+          <div class="save-experiment">
+            <button type="button" class="action-primary" id="compare" aria-pressed="false">试试提前 10 秒关水</button>
+            <p id="savings-text">一年约能少用 <strong>730 升</strong>。</p>
+          </div>
+          <p id="scenario-tip" class="scenario-tip">刷牙时先关龙头，漱口时再开。</p>
+          <noscript><p>启用 JavaScript 可调节场景、时长和次数。</p></noscript>
+        </div>
+      </section>
+
+      <section class="experiment demo" id="water-ripples" aria-labelledby="ripples-title">
+        <div class="intro">
+          <h2 id="ripples-title">水滴水纹</h2>
+          <p>调节模拟用水强度，看落滴变密、水纹扩散。关水后，等水面重新平静。</p>
+        </div>
+        <div class="pool" aria-label="水滴和水纹画布">
+          <div id="water" class="water" aria-hidden="true"></div>
+          <div class="pool-header">
+            <p id="water-state" class="water-state">水滴持续落下</p>
+            <button type="button" id="motion" class="motion" disabled>暂停动画</button>
+          </div>
+          <p id="water-help" class="water-help" aria-live="polite">点击水面，也可落下一滴</p>
+        </div>
+        <div class="controls" aria-label="水滴操作">
+          <div class="meter">
+            <label for="intensity">相对用水强度</label>
+            <output for="intensity" id="reading">42 <span>/ 100</span></output>
+          </div>
+          <input type="range" id="intensity" min="0" max="100" value="42" aria-describedby="range-help" disabled>
+          <div class="range-labels" aria-hidden="true"><span>关水</span><span>持续流水</span></div>
+          <div class="actions">
+            <button type="button" id="drop" class="action-primary" disabled><span class="action-drop" aria-hidden="true"></span>落一滴</button>
+            <button type="button" id="stop" class="action-secondary" disabled>关水</button>
+          </div>
+          <p class="range-help" id="range-help">强度为模拟值。调高后，落滴更密、水纹更广。</p>
+        </div>
+      </section>
+
+      <section class="experiment demo" id="liquid-flow" aria-labelledby="liquid-title">
+        <div class="intro">
+          <h2 id="liquid-title">液流牵引</h2>
+          <p>用鼠标、触屏或食指带动液流，松开或收指后，观察尾流继续流动并消散。</p>
+        </div>
+        <div class="pool" aria-label="液流画布">
+          <div id="fluid-view" class="fluid-view">
+            <video id="fluid-camera" class="fluid-camera" autoplay muted playsinline aria-hidden="true"></video>
+            <canvas id="fluid-canvas" class="fluid-canvas" aria-label="液流画布"></canvas>
+            <div class="fluid-markers" aria-hidden="true"><span hidden></span><span hidden></span></div>
+            <div class="pool-header">
+              <p id="fluid-state" class="water-state">鼠标 / 触屏</p>
+              <div class="fluid-tools">
+                <button type="button" id="fluid-pause" class="motion">暂停动画</button>
+                <button type="button" id="fluid-fullscreen" class="motion">全屏</button>
+              </div>
+            </div>
+            <p id="fluid-help" class="water-help" role="status">按住水面拖动，松开后观察液流渐渐消散。</p>
+          </div>
+        </div>
+        <div class="controls" aria-label="液流操作">
+          <div class="meter">
+            <label for="fluid-intensity">相对用水强度</label>
+            <output for="fluid-intensity" id="fluid-reading">42 <span>/ 100</span></output>
+          </div>
+          <input type="range" id="fluid-intensity" min="0" max="100" value="42" aria-describedby="fluid-range-help">
+          <div class="range-labels" aria-hidden="true"><span>停止注入</span><span>液流更宽</span></div>
+          <div class="actions">
+            <button type="button" id="fluid-camera-toggle" class="action-primary">开启手势</button>
+            <button type="button" id="fluid-clear" class="action-secondary">清空液流</button>
+          </div>
+          <div class="fluid-options">
+            <button type="button" id="fluid-inject" class="text-button">注入液流</button>
+            <button type="button" id="fluid-save" class="text-button">保存画面</button>
+            <label class="hand-count" id="hand-count-label" hidden>追踪手数
+              <select id="hand-count"><option value="1">单手</option><option value="2">双手</option></select>
+            </label>
+          </div>
+          <p class="range-help" id="fluid-range-help">回拉至 0 停止注入。摄像头仅在主动开启后使用。</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer"><p>水痕留声 · 可持续设计微研究</p><a href="#top">回到顶部</a></footer>
+  </div>
+</body>
+</html>
